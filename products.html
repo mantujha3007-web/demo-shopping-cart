@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products — NEXURA</title>
+    <meta name="description"
+        content="Browse all NEXURA products — Sneakers, Watches, Audio, Laptops, Fragrance. Filter by price, category, rating and more.">
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .page-hero {
+            padding: 120px 0 48px;
+            background: linear-gradient(180deg, rgba(124, 58, 237, .08) 0%, transparent 100%);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .breadcrumb a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: var(--transition-fast);
+        }
+
+        .breadcrumb a:hover {
+            color: var(--accent-light);
+        }
+
+        .sort-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .results-count {
+            color: var(--text-muted);
+            font-size: .9rem;
+        }
+
+        .sort-select {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-full);
+            padding: 8px 16px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: .88rem;
+            cursor: pointer;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .sort-select:focus {
+            border-color: var(--accent);
+        }
+
+        .sort-select option {
+            background: var(--bg-surface);
+        }
+
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .active-filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-full);
+            padding: 4px 12px;
+            font-size: .8rem;
+            color: var(--accent-light);
+            cursor: pointer;
+        }
+
+        .active-filter-chip:hover {
+            opacity: .8;
+        }
+
+        .no-results {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 80px 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-inner">
+                <a href="index.html" class="nav-logo">NEXURA</a>
+                <div class="voice-search-wrap">
+                    <input class="search-input" type="text" placeholder="Search products…">
+                    <button class="voice-btn" title="Voice search">🎤</button>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">🏠 Home</a></li>
+                    <li><a href="products.html" class="active">🛍️ Products</a></li>
+                    <li><a href="wishlist.html">❤️ Wishlist</a></li>
+                    <li><a href="cart.html">🛒 Cart</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="theme-switcher">
+                        <div class="theme-dot" data-theme="purple" style="background:#7c3aed"></div>
+                        <div class="theme-dot" data-theme="cyan" style="background:#06b6d4"></div>
+                        <div class="theme-dot" data-theme="rose" style="background:#e11d48"></div>
+                        <div class="theme-dot" data-theme="amber" style="background:#d97706"></div>
+                        <div class="theme-dot" data-theme="green" style="background:#16a34a"></div>
+                    </div>
+                    <a href="cart.html" class="btn btn-icon btn-ghost cart-badge">🛒<span class="cart-count"
+                            style="display:none">0</span></a>
+                </div>
+                <button class="nav-toggle">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE HERO -->
+    <div class="page-hero">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">Home</a> <span>›</span> <span>Products</span>
+            </div>
+            <h1 class="section-title">All Products</h1>
+            <p class="section-sub" style="margin-bottom:0">Discover our full collection of premium products</p>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <section style="padding:48px 0">
+        <div class="container">
+            <div class="products-layout">
+
+                <!-- FILTER SIDEBAR -->
+                <aside class="filter-sidebar">
+                    <div>
+                        <div style="font-weight:700;font-size:1rem;margin-bottom:4px">Filters</div>
+                        <button id="clear-filters" class="btn btn-ghost"
+                            style="font-size:.78rem;padding:6px 14px;margin-top:8px">Clear All</button>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Category</div>
+                        <div class="filter-options" id="cat-filters">
+                            <label class="filter-opt"><input type="checkbox" value="Sneakers"> Sneakers</label>
+                            <label class="filter-opt"><input type="checkbox" value="Watches"> Watches</label>
+                            <label class="filter-opt"><input type="checkbox" value="Audio"> Audio</label>
+                            <label class="filter-opt"><input type="checkbox" value="Laptops"> Laptops</label>
+                            <label class="filter-opt"><input type="checkbox" value="Fragrance"> Fragrance</label>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Price Range</div>
+                        <div class="price-range">
+                            <input type="range" id="price-range" min="0" max="110000" step="500" value="110000">
+                            <div class="price-labels">
+                                <span>₹0</span>
+                                <span id="price-max-label">₹1,10,000</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Min. Rating</div>
+                        <div class="filter-options" id="rating-filters">
+                            <label class="filter-opt"><input type="radio" name="rating" value="0" checked> All
+                                Ratings</label>
+                            <label class="filter-opt"><input type="radio" name="rating" value="4"> ⭐ 4+ Stars</label>
+                            <label class="filter-opt"><input type="radio" name="rating" value="4.5"> 🌟 4.5+
+                                Stars</label>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <div class="filter-title">Tags</div>
+                        <div class="tag-row" id="tag-filters">
+                            <span class="tag" data-tag="trending">🔥 Trending</span>
+                            <span class="tag" data-tag="new">🆕 New</span>
+                            <span class="tag" data-tag="bestseller">⭐ Bestseller</span>
+                            <span class="tag" data-tag="premium">💎 Premium</span>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- PRODUCT AREA -->
+                <div>
+                    <div class="sort-bar">
+                        <div class="results-count" id="results-count">Showing all products</div>
+                        <select class="sort-select" id="sort-select">
+                            <option value="default">Sort: Featured</option>
+                            <option value="price-asc">Price: Low → High</option>
+                            <option value="price-desc">Price: High → Low</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="discount">Biggest Discount</option>
+                        </select>
+                    </div>
+                    <div class="active-filters" id="active-filters"></div>
+                    <div class="products-grid" id="products-grid"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span class="footer-copy">© 2025 NEXURA. All rights reserved.</span>
+                <a href="index.html" class="btn btn-outline" style="font-size:.85rem;padding:8px 20px">← Back to
+                    Home</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let selectedCats = [];
+        let maxPrice = 110000;
+        let minRating = 0;
+        let activeTags = [];
+        let sortBy = 'default';
+
+        // Read URL params for category
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlCat = urlParams.get('cat');
+        if (urlCat) {
+            selectedCats = [urlCat];
+            const checkbox = document.querySelector(`#cat-filters input[value="${urlCat}"]`);
+            if (checkbox) checkbox.checked = true;
+        }
+
+        function getFiltered() {
+            let list = [...PRODUCTS];
+            if (selectedCats.length) list = list.filter(p => selectedCats.includes(p.category));
+            list = list.filter(p => p.price <= maxPrice);
+            list = list.filter(p => p.rating >= minRating);
+            if (activeTags.length) list = list.filter(p => activeTags.every(t => p.tags.includes(t)));
+
+            if (sortBy === 'price-asc') list.sort((a, b) => a.price - b.price);
+            if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+            if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
+            if (sortBy === 'discount') list.sort((a, b) => (1 - a.price / a.oldPrice) - (1 - b.price / b.oldPrice)).reverse();
+            return list;
+        }
+
+        function renderProducts() {
+            const list = getFiltered();
+            document.getElementById('results-count').textContent = `Showing ${list.length} product${list.length !== 1 ? 's' : ''}`;
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = list.length
+                ? list.map(buildProductCard).join('')
+                : `<div class="no-results"><div style="font-size:4rem;margin-bottom:16px">😕</div><p style="color:var(--text-muted)">No products match your filters.</p><button class="btn btn-outline" style="margin-top:16px" onclick="clearAllFilters()">Clear Filters</button></div>`;
+            updateActiveFilters();
+            setTimeout(initTilt, 50);
+        }
+
+        function updateActiveFilters() {
+            const chips = document.getElementById('active-filters');
+            let html = '';
+            selectedCats.forEach(c => html += `<span class="active-filter-chip" data-type="cat" data-val="${c}">📂 ${c} ✕</span>`);
+            if (maxPrice < 110000) html += `<span class="active-filter-chip" data-type="price">💰 Under ₹${maxPrice.toLocaleString()} ✕</span>`;
+            if (minRating > 0) html += `<span class="active-filter-chip" data-type="rating">⭐ ${minRating}+ Stars ✕</span>`;
+            activeTags.forEach(t => html += `<span class="active-filter-chip" data-type="tag" data-val="${t}">#${t} ✕</span>`);
+            chips.innerHTML = html;
+            chips.querySelectorAll('.active-filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const type = chip.dataset.type;
+                    if (type === 'cat') { selectedCats = selectedCats.filter(c => c !== chip.dataset.val); document.querySelector(`#cat-filters input[value="${chip.dataset.val}"]`).checked = false; }
+                    if (type === 'price') { maxPrice = 110000; document.getElementById('price-range').value = 110000; document.getElementById('price-max-label').textContent = '₹1,10,000'; }
+                    if (type === 'rating') { minRating = 0; document.querySelector('#rating-filters input[value="0"]').checked = true; }
+                    if (type === 'tag') { activeTags = activeTags.filter(t => t !== chip.dataset.val); document.querySelector(`.tag[data-tag="${chip.dataset.val}"]`).classList.remove('active'); }
+                    renderProducts();
+                });
+            });
+        }
+
+        function clearAllFilters() {
+            selectedCats = []; maxPrice = 110000; minRating = 0; activeTags = [];
+            document.querySelectorAll('#cat-filters input').forEach(c => c.checked = false);
+            document.getElementById('price-range').value = 110000;
+            document.getElementById('price-max-label').textContent = '₹1,10,000';
+            document.querySelector('#rating-filters input[value="0"]').checked = true;
+            document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+            renderProducts();
+        }
+
+        // Event Listeners
+        document.getElementById('clear-filters').addEventListener('click', clearAllFilters);
+
+        document.querySelectorAll('#cat-filters input').forEach(cb => {
+            cb.addEventListener('change', () => {
+                selectedCats = [...document.querySelectorAll('#cat-filters input:checked')].map(i => i.value);
+                renderProducts();
+            });
+        });
+
+        document.getElementById('price-range').addEventListener('input', e => {
+            maxPrice = parseInt(e.target.value);
+            document.getElementById('price-max-label').textContent = '₹' + maxPrice.toLocaleString();
+            const pct = (maxPrice / 110000 * 100) + '%';
+            e.target.style.setProperty('--val', pct);
+            renderProducts();
+        });
+
+        document.querySelectorAll('#rating-filters input').forEach(r => {
+            r.addEventListener('change', () => { minRating = parseFloat(r.value); renderProducts(); });
+        });
+
+        document.querySelectorAll('.tag').forEach(tag => {
+            tag.addEventListener('click', () => {
+                const t = tag.dataset.tag;
+                tag.classList.toggle('active');
+                if (activeTags.includes(t)) activeTags = activeTags.filter(x => x !== t);
+                else activeTags.push(t);
+                renderProducts();
+            });
+        });
+
+        document.getElementById('sort-select').addEventListener('change', e => { sortBy = e.target.value; renderProducts(); });
+
+        // Search
+        document.querySelector('.search-input').addEventListener('input', e => {
+            const q = e.target.value.toLowerCase().trim();
+            const grid = document.getElementById('products-grid');
+            if (!q) { renderProducts(); return; }
+            const found = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.tags.some(t => t.includes(q)));
+            grid.innerHTML = found.length ? found.map(buildProductCard).join('') : `<div class="no-results"><div style="font-size:3rem">🔍</div><p style="color:var(--text-muted);margin-top:8px">No results for "${q}"</p></div>`;
+            setTimeout(initTilt, 50);
+        });
+
+        // Initial render
+        renderProducts();
+    </script>
+</body>
+
+</html>

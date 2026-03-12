@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart — NEXURA</title>
+    <meta name="description" content="Review your cart, apply promo codes, and proceed to checkout on NEXURA.">
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .page-top {
+            padding-top: 90px;
+        }
+
+        .cart-section {
+            padding: 40px 0 80px;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .cart-empty-icon {
+            font-size: 5rem;
+            margin-bottom: 24px;
+        }
+
+        .cart-items-wrap {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .cart-header-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .promo-result {
+            font-size: .85rem;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+        }
+
+        .promo-result.success {
+            background: rgba(34, 197, 94, .1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .promo-result.error {
+            background: rgba(239, 68, 68, .1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .savings-banner {
+            background: rgba(34, 197, 94, .08);
+            border: 1px solid var(--success);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .88rem;
+            color: var(--success);
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-inner">
+                <a href="index.html" class="nav-logo">NEXURA</a>
+                <div class="voice-search-wrap">
+                    <input class="search-input" type="text" placeholder="Search products…">
+                    <button class="voice-btn">🎤</button>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">🏠 Home</a></li>
+                    <li><a href="products.html">🛍️ Products</a></li>
+                    <li><a href="wishlist.html">❤️ Wishlist</a></li>
+                    <li><a href="cart.html" class="active">🛒 Cart</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="theme-switcher">
+                        <div class="theme-dot" data-theme="purple" style="background:#7c3aed"></div>
+                        <div class="theme-dot" data-theme="cyan" style="background:#06b6d4"></div>
+                        <div class="theme-dot" data-theme="rose" style="background:#e11d48"></div>
+                        <div class="theme-dot" data-theme="amber" style="background:#d97706"></div>
+                        <div class="theme-dot" data-theme="green" style="background:#16a34a"></div>
+                    </div>
+                    <a href="cart.html" class="btn btn-icon btn-ghost cart-badge">🛒<span class="cart-count"
+                            style="display:none">0</span></a>
+                </div>
+                <button class="nav-toggle">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-top"></div>
+
+    <div class="container" style="padding:24px 24px 0">
+        <div class="breadcrumb"
+            style="display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-muted)">
+            <a href="index.html" style="color:var(--text-muted);text-decoration:none">Home</a> › <span>My Cart</span>
+        </div>
+        <h1 class="section-title" style="margin-top:12px;font-size:2rem">My Cart</h1>
+    </div>
+
+    <section class="cart-section">
+        <div class="container" id="cart-root"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span class="footer-copy">© 2025 NEXURA. All rights reserved.</span>
+                <a href="products.html" class="btn btn-outline" style="font-size:.85rem;padding:8px 20px">← Continue
+                    Shopping</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let appliedPromo = null;
+
+        function calcDiscount(subtotal) {
+            if (!appliedPromo) return 0;
+            const code = PROMO_CODES[appliedPromo];
+            if (!code) return 0;
+            return code.type === 'percent' ? Math.round(subtotal * code.discount / 100) : code.discount;
+        }
+
+        function renderCart() {
+            const items = Cart.items;
+            const root = document.getElementById('cart-root');
+
+            if (!items.length) {
+                root.innerHTML = `
+        <div class="cart-empty">
+          <div class="cart-empty-icon">🛒</div>
+          <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:12px">Your cart is empty</h2>
+          <p style="color:var(--text-muted);margin-bottom:32px">Looks like you haven't added anything yet. Let's fix that!</p>
+          <a href="products.html" class="btn btn-primary" style="font-size:1rem">🚀 Start Shopping</a>
+        </div>`;
+                return;
+            }
+
+            const subtotal = Cart.total;
+            const shipping = subtotal >= 999 ? 0 : 99;
+            const discountAmt = calcDiscount(subtotal);
+            const total = subtotal + shipping - discountAmt;
+            const totalSavings = items.reduce((s, i) => {
+                const p = PRODUCTS.find(x => x.id === i.id);
+                return s + (p && p.oldPrice ? (p.oldPrice - p.price) * i.qty : 0);
+            }, 0);
+
+            root.innerHTML = `
+      <div class="cart-layout">
+        <div>
+          ${totalSavings > 0 ? `<div class="savings-banner">🎉 You're saving ₹${totalSavings.toLocaleString()} on this order!</div>` : ''}
+          <div class="cart-items-wrap">
+            <div class="cart-header-row">
+              <span style="flex:1">Product</span>
+              <span style="width:100px;text-align:center">Qty</span>
+              <span style="width:100px;text-align:right">Total</span>
+              <span style="width:40px"></span>
+            </div>
+            <div id="cart-items-list">
+              ${items.map(item => buildCartRow(item)).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="order-summary">
+          <div style="font-size:1.1rem;font-weight:800;margin-bottom:16px">Order Summary</div>
+
+          <div class="summary-row"><span>Subtotal (${Cart.count} items)</span><span>₹${subtotal.toLocaleString()}</span></div>
+          <div class="summary-row"><span>Shipping</span><span style="color:${shipping === 0 ? 'var(--success)' : 'inherit'}">${shipping === 0 ? 'FREE' : '₹' + shipping}</span></div>
+          ${appliedPromo ? `<div class="summary-row savings"><span>🏷️ ${PROMO_CODES[appliedPromo]?.label}</span><span>-₹${discountAmt.toLocaleString()}</span></div>` : ''}
+          <div class="summary-row total"><span>Total</span><span>₹${total.toLocaleString()}</span></div>
+
+          <div class="promo-group">
+            <input class="promo-input" id="promo-input" type="text" placeholder="Promo code…" value="${appliedPromo || ''}">
+            <button class="btn btn-outline" style="padding:10px 18px;font-size:.85rem" onclick="applyPromo()">Apply</button>
+          </div>
+          <div id="promo-msg"></div>
+          <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:16px">Try: NEXURA10 · SAVE20 · FLAT500 · STUDENT</div>
+
+          <a href="checkout.html" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;margin-bottom:12px">🔒 Proceed to Checkout →</a>
+          <a href="products.html" class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.88rem">← Continue Shopping</a>
+
+          <div style="display:flex;justify-content:center;gap:16px;margin-top:20px;font-size:.75rem;color:var(--text-muted)">
+            <span>🔒 SSL Secured</span>
+            <span>↩️ 30-day returns</span>
+            <span>🚚 Fast delivery</span>
+          </div>
+        </div>
+      </div>`;
+        }
+
+        function buildCartRow(item) {
+            return `
+      <div class="cart-item" id="row-${item.id}-${item.size}">
+        <img class="cart-item-img" src="${item.image}" alt="${item.name}">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-meta">Size: ${item.size} &nbsp;·&nbsp; <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${item.color};border:1px solid rgba(255,255,255,.2);vertical-align:middle"></span></div>
+          <div class="qty-stepper">
+            <button class="qty-btn" onclick="changeQty(${item.id},'${item.size}',-1)">−</button>
+            <span class="qty-num" id="qty-${item.id}-${item.size}">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},'${item.size}',1)">+</button>
+          </div>
+        </div>
+        <div class="cart-item-price" style="width:100px;text-align:center">₹${(item.price * item.qty).toLocaleString()}</div>
+        <button class="remove-btn" onclick="removeItem(${item.id},'${item.size}')" title="Remove">🗑️</button>
+      </div>`;
+        }
+
+        function changeQty(id, size, delta) {
+            Cart.updateQty(id, size, delta);
+            renderCart();
+        }
+
+        function removeItem(id, size) {
+            Cart.remove(id, size);
+            showToast('Item removed from cart', 'info');
+            renderCart();
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promo-input').value.trim().toUpperCase();
+            const msgEl = document.getElementById('promo-msg');
+            if (!code) { appliedPromo = null; msgEl.innerHTML = ''; renderCart(); return; }
+            if (PROMO_CODES[code]) {
+                appliedPromo = code;
+                msgEl.innerHTML = `<div class="promo-result success">✅ "${code}" applied — ${PROMO_CODES[code].label}</div>`;
+                showToast(`Promo "${code}" applied! 🎉`, 'success');
+                renderCart();
+            } else {
+                msgEl.innerHTML = `<div class="promo-result error">❌ Invalid promo code</div>`;
+            }
+        }
+
+        // Search redirect
+        document.querySelector('.search-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.value.trim())
+                window.location.href = 'products.html?q=' + encodeURIComponent(e.target.value.trim());
+        });
+
+        renderCart();
+    </script>
+</body>
+
+</html>

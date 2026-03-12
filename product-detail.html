@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail — NEXURA</title>
+    <meta name="description" content="View detailed product information, reviews, and AR try-on on NEXURA.">
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .page-top {
+            padding-top: 90px;
+        }
+
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 56px;
+            align-items: start;
+            padding: 56px 0;
+        }
+
+        /* Images */
+        .detail-img-main {
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid var(--glass-border);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .detail-img-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-xl);
+        }
+
+        .img-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+        }
+
+        .img-actions {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .detail-thumbnails {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .detail-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px solid var(--glass-border);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .detail-thumb:hover,
+        .detail-thumb.active {
+            border-color: var(--accent);
+        }
+
+        .detail-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Info Panel */
+        .detail-category {
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: 8px;
+        }
+
+        .detail-name {
+            font-size: clamp(1.6rem, 3vw, 2.2rem);
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+
+        .detail-rating-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .detail-price-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .detail-price {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .detail-old-price {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        .detail-discount {
+            background: rgba(239, 68, 68, .15);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            border-radius: var(--radius-full);
+            padding: 4px 12px;
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .detail-desc {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: .95rem;
+            margin-bottom: 28px;
+        }
+
+        /* Selector */
+        .selector-label {
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: 10px;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: var(--transition-fast);
+        }
+
+        .color-swatch:hover,
+        .color-swatch.active {
+            border-color: rgba(255, 255, 255, .7);
+            transform: scale(1.15);
+        }
+
+        .size-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .size-btn {
+            background: var(--bg-card);
+            border: 1.5px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 8px 18px;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-family: inherit;
+            transition: var(--transition-fast);
+        }
+
+        .size-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+
+        .size-btn.active {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+
+        /* CTA buttons */
+        .detail-cta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .detail-cta .btn {
+            flex: 1;
+            min-width: 140px;
+            font-size: 1rem;
+            padding: 14px 24px;
+        }
+
+        /* Specs */
+        .specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .spec-item {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+        }
+
+        .spec-key {
+            font-size: .75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 4px;
+        }
+
+        .spec-val {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Reviews */
+        .reviews-section {
+            padding: 56px 0 0;
+        }
+
+        .review-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .review-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .review-name {
+            font-weight: 700;
+            font-size: .95rem;
+        }
+
+        .review-date {
+            font-size: .78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .review-body {
+            color: var(--text-secondary);
+            font-size: .9rem;
+            line-height: 1.7;
+        }
+
+        /* Recommendations */
+        .reco-section {
+            padding: 56px 0;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 32px;
+        }
+
+        @media (max-width:900px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-inner">
+                <a href="index.html" class="nav-logo">NEXURA</a>
+                <div class="voice-search-wrap">
+                    <input class="search-input" type="text" placeholder="Search products…">
+                    <button class="voice-btn">🎤</button>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">🏠 Home</a></li>
+                    <li><a href="products.html" class="active">🛍️ Products</a></li>
+                    <li><a href="wishlist.html">❤️ Wishlist</a></li>
+                    <li><a href="cart.html">🛒 Cart</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="theme-switcher">
+                        <div class="theme-dot" data-theme="purple" style="background:#7c3aed"></div>
+                        <div class="theme-dot" data-theme="cyan" style="background:#06b6d4"></div>
+                        <div class="theme-dot" data-theme="rose" style="background:#e11d48"></div>
+                        <div class="theme-dot" data-theme="amber" style="background:#d97706"></div>
+                        <div class="theme-dot" data-theme="green" style="background:#16a34a"></div>
+                    </div>
+                    <a href="cart.html" class="btn btn-icon btn-ghost cart-badge">🛒<span class="cart-count"
+                            style="display:none">0</span></a>
+                </div>
+                <button class="nav-toggle">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-top"></div>
+
+    <div class="container">
+        <div class="breadcrumb"
+            style="padding:24px 0 0;display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-muted)">
+            <a href="index.html" style="color:var(--text-muted);text-decoration:none">Home</a> ›
+            <a href="products.html" style="color:var(--text-muted);text-decoration:none">Products</a> ›
+            <span id="breadcrumb-name" style="color:var(--accent-light)">Loading…</span>
+        </div>
+    </div>
+
+    <!-- DETAIL SECTION -->
+    <div class="container">
+        <div class="detail-layout" id="detail-layout">
+            <!-- Filled by JS -->
+        </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div class="container">
+        <div class="reviews-section">
+            <div class="section-title" style="font-size:1.8rem;margin-bottom:8px">Customer Reviews</div>
+            <p class="section-sub">What our customers say</p>
+            <div id="reviews-list"></div>
+        </div>
+    </div>
+
+    <!-- RECOMMENDATIONS -->
+    <div class="container">
+        <div class="reco-section">
+            <div class="section-title" style="font-size:1.8rem;margin-bottom:8px">You Might Also Like</div>
+            <p class="section-sub" style="margin-bottom:32px">AI-powered recommendations based on this product</p>
+            <div class="products-grid" id="reco-grid"></div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <span class="footer-copy">© 2025 NEXURA. All rights reserved.</span>
+                <a href="products.html" class="btn btn-outline" style="font-size:.85rem;padding:8px 20px">← Back to
+                    Products</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        const REVIEWS = [
+            { name: 'Arjun S.', rating: 5, date: 'March 2025', text: 'Absolutely love this product! Quality is top-notch and delivery was super fast. The packaging was premium too.' },
+            { name: 'Priya M.', rating: 5, date: 'February 2025', text: 'Way exceeded my expectations. The design is stunning and performance is flawless. Would definitely recommend!' },
+            { name: 'Rohan K.', rating: 4, date: 'February 2025', text: 'Great product overall. Build quality is excellent. Took one star off because the app could use some improvement.' },
+            { name: 'Sneha T.', rating: 5, date: 'January 2025', text: 'Best purchase I have made this year. Looks even better in person. The colors are vibrant and true to the photos.' },
+            { name: 'Dev P.', rating: 4, date: 'January 2025', text: 'Very satisfied with my purchase. Fits perfectly and feels premium. Worth every rupee!' },
+        ];
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = parseInt(urlParams.get('id')) || 1;
+        const product = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+
+        let selectedColor = product.colors[0];
+        let selectedSize = product.sizes[0];
+
+        document.title = `${product.name} — NEXURA`;
+        document.getElementById('breadcrumb-name').textContent = product.name;
+
+        const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+
+        function renderDetail() {
+            const liked = Wishlist.has(product.id);
+            document.getElementById('detail-layout').innerHTML = `
+      <div>
+        <div class="detail-img-main">
+          <img id="main-img" src="${product.image}" alt="${product.name}">
+          ${discount ? `<div class="img-badge"><span class="badge badge-danger">-${discount}%</span></div>` : ''}
+          <div class="img-actions">
+            <button class="product-action-btn ${liked ? 'liked' : ''}" id="wish-btn" onclick="handleWish(this)" title="Wishlist">
+              ${liked ? '❤️' : '🤍'}
+            </button>
+            <button class="product-action-btn" onclick="openAR(${product.id})" title="AR Try-On">🔮</button>
+          </div>
+        </div>
+        <div class="detail-thumbnails">
+          <div class="detail-thumb active" onclick="switchImg(this, '${product.image}')"><img src="${product.image}" alt="View 1"></div>
+          <div class="detail-thumb" onclick="switchImg(this, '${product.image}')"><img src="${product.image}" alt="View 2" style="filter:hue-rotate(30deg)"></div>
+          <div class="detail-thumb" onclick="switchImg(this, '${product.image}')"><img src="${product.image}" alt="View 3" style="filter:hue-rotate(60deg) brightness(1.1)"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="detail-category">${product.category}</div>
+        <h1 class="detail-name">${product.name}</h1>
+        <div class="detail-rating-row">
+          <span class="stars">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}</span>
+          <strong>${product.rating}</strong>
+          <span style="color:var(--text-muted);font-size:.85rem">(${product.reviews.toLocaleString()} reviews)</span>
+          <span class="badge badge-success" style="margin-left:4px">✓ In Stock</span>
+        </div>
+
+        <div class="detail-price-row">
+          <span class="detail-price">₹${product.price.toLocaleString()}</span>
+          ${product.oldPrice ? `<span class="detail-old-price">₹${product.oldPrice.toLocaleString()}</span>` : ''}
+          ${discount ? `<span class="detail-discount">-${discount}%</span>` : ''}
+        </div>
+
+        <p class="detail-desc">${product.description}</p>
+
+        <div class="selector-label">Color</div>
+        <div class="color-options" id="color-options">
+          ${product.colors.map(c => `<div class="color-swatch ${c === selectedColor ? 'active' : ''}" style="background:${c}" data-color="${c}" onclick="selectColor(this)" title="${c}"></div>`).join('')}
+        </div>
+
+        <div class="selector-label">Size — <span id="selected-size" style="color:var(--accent-light)">${selectedSize}</span></div>
+        <div class="size-options" id="size-options">
+          ${product.sizes.map(s => `<button class="size-btn ${s === selectedSize ? 'active' : ''}" data-size="${s}" onclick="selectSize(this)">${s}</button>`).join('')}
+        </div>
+
+        <div class="detail-cta">
+          <button class="btn btn-primary" id="atc-btn" onclick="handleAddToCart(this)">🛒 Add to Cart</button>
+          <a href="cart.html" class="btn btn-outline">View Cart</a>
+        </div>
+
+        <div class="specs-grid">
+          <div class="spec-item"><div class="spec-key">Category</div><div class="spec-val">${product.category}</div></div>
+          <div class="spec-item"><div class="spec-key">Rating</div><div class="spec-val">${product.rating} ★</div></div>
+          <div class="spec-item"><div class="spec-key">Reviews</div><div class="spec-val">${product.reviews.toLocaleString()}</div></div>
+          <div class="spec-item"><div class="spec-key">Availability</div><div class="spec-val" style="color:var(--success)">✓ In Stock</div></div>
+        </div>
+
+        <div style="display:flex;gap:16px;font-size:.82rem;color:var(--text-muted)">
+          <span>🚚 Free delivery above ₹999</span>
+          <span>↩️ 30-day returns</span>
+          <span>🔒 Secure checkout</span>
+        </div>
+      </div>
+    `;
+        }
+
+        function switchImg(el, src) {
+            document.querySelectorAll('.detail-thumb').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('main-img').src = src;
+        }
+        function selectColor(el) {
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            selectedColor = el.dataset.color;
+        }
+        function selectSize(el) {
+            document.querySelectorAll('.size-btn').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            selectedSize = el.dataset.size;
+            document.getElementById('selected-size').textContent = selectedSize;
+        }
+        function handleWish(btn) {
+            const added = Wishlist.toggle(product.id);
+            btn.classList.toggle('liked', added);
+            btn.textContent = added ? '❤️' : '🤍';
+            showToast(added ? 'Added to Wishlist ❤️' : 'Removed from Wishlist', added ? 'success' : 'info');
+        }
+        function handleAddToCart(btn) {
+            Cart.add(product.id, selectedSize, selectedColor);
+            btn.textContent = '✓ Added!';
+            btn.style.background = 'linear-gradient(135deg,var(--success),#16a34a)';
+            setTimeout(() => { btn.innerHTML = '🛒 Add to Cart'; btn.style.background = ''; }, 1800);
+        }
+
+        // Render reviews
+        function renderReviews() {
+            const avgRating = (product.rating).toFixed(1);
+            document.getElementById('reviews-list').innerHTML = `
+      <div style="display:flex;align-items:center;gap:24px;margin-bottom:28px;padding:20px;background:var(--bg-card);border:1px solid var(--glass-border);border-radius:var(--radius-lg)">
+        <div style="text-align:center">
+          <div style="font-size:3rem;font-weight:900;background:var(--accent-btn);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${avgRating}</div>
+          <div class="stars" style="font-size:1.2rem">${'★'.repeat(Math.floor(product.rating))}</div>
+          <div style="color:var(--text-muted);font-size:.8rem;margin-top:4px">${product.reviews.toLocaleString()} reviews</div>
+        </div>
+        <div style="flex:1">
+          ${[5, 4, 3, 2, 1].map(s => {
+                const pct = s === 5 ? 70 : s === 4 ? 20 : s === 3 ? 7 : s === 2 ? 2 : 1;
+                return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:.8rem;color:var(--text-muted);width:12px">${s}</span>
+              <span style="color:#f59e0b;font-size:.7rem">★</span>
+              <div style="flex:1;background:var(--glass-border);border-radius:var(--radius-full);height:6px"><div style="width:${pct}%;background:var(--accent);height:100%;border-radius:var(--radius-full)"></div></div>
+              <span style="font-size:.78rem;color:var(--text-muted);width:28px">${pct}%</span>
+            </div>`;
+            }).join('')}
+        </div>
+      </div>
+      ${REVIEWS.map(r => `
+        <div class="review-card fade-up">
+          <div class="review-header">
+            <div class="review-avatar">${r.name[0]}</div>
+            <div>
+              <div class="review-name">${r.name}</div>
+              <div class="review-date">${'★'.repeat(r.rating)} · ${r.date}</div>
+            </div>
+          </div>
+          <p class="review-body">${r.text}</p>
+        </div>
+      `).join('')}
+    `;
+        }
+
+        // Render recommendations
+        function renderRecos() {
+            const recos = getRecommendations(product.id, 4);
+            document.getElementById('reco-grid').innerHTML = recos.map(buildProductCard).join('');
+            setTimeout(initTilt, 50);
+        }
+
+        // Search redirect
+        document.querySelector('.search-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.value.trim()) {
+                window.location.href = 'products.html?q=' + encodeURIComponent(e.target.value.trim());
+            }
+        });
+
+        renderDetail();
+        renderReviews();
+        renderRecos();
+    </script>
+</body>
+
+</html>

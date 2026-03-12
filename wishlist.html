@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist — NEXURA</title>
+    <meta name="description" content="View and manage your saved products on NEXURA.">
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .page-top {
+            padding-top: 90px;
+        }
+
+        .wishlist-header {
+            padding: 40px 0 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .wishlist-count {
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-full);
+            padding: 4px 16px;
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+
+        .wishlist-empty {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .wishlist-empty-icon {
+            font-size: 5rem;
+            margin-bottom: 24px;
+        }
+
+        .move-all-btn {
+            color: var(--text-muted);
+            font-size: .85rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+            transition: var(--transition-fast);
+        }
+
+        .move-all-btn:hover {
+            color: var(--accent-light);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-inner">
+                <a href="index.html" class="nav-logo">NEXURA</a>
+                <div class="voice-search-wrap">
+                    <input class="search-input" type="text" placeholder="Search products…">
+                    <button class="voice-btn">🎤</button>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">🏠 Home</a></li>
+                    <li><a href="products.html">🛍️ Products</a></li>
+                    <li><a href="wishlist.html" class="active">❤️ Wishlist</a></li>
+                    <li><a href="cart.html">🛒 Cart</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <div class="theme-switcher">
+                        <div class="theme-dot" data-theme="purple" style="background:#7c3aed"></div>
+                        <div class="theme-dot" data-theme="cyan" style="background:#06b6d4"></div>
+                        <div class="theme-dot" data-theme="rose" style="background:#e11d48"></div>
+                        <div class="theme-dot" data-theme="amber" style="background:#d97706"></div>
+                        <div class="theme-dot" data-theme="green" style="background:#16a34a"></div>
+                    </div>
+                    <a href="cart.html" class="btn btn-icon btn-ghost cart-badge">🛒<span class="cart-count"
+                            style="display:none">0</span></a>
+                </div>
+                <button class="nav-toggle">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-top"></div>
+
+    <div class="container">
+        <div class="breadcrumb"
+            style="display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--text-muted);padding:24px 0 0">
+            <a href="index.html" style="color:var(--text-muted);text-decoration:none">Home</a> › <span>Wishlist</span>
+        </div>
+
+        <div class="wishlist-header">
+            <div style="display:flex;align-items:center;gap:16px">
+                <h1 class="section-title" style="font-size:2rem;margin-bottom:0">My Wishlist</h1>
+                <span class="wishlist-count" id="wish-count">0 items</span>
+            </div>
+            <button class="move-all-btn" onclick="moveAllToCart()">🛒 Move All to Cart</button>
+        </div>
+
+        <div id="wishlist-root" style="padding:24px 0 80px"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand-name">NEXURA</div>
+                    <p class="footer-brand-desc">The future of shopping. AI-powered, serverless, and always premium.</p>
+                </div>
+                <div>
+                    <div class="footer-heading">Shop</div>
+                    <ul class="footer-links">
+                        <li><a href="products.html">All Products</a></li>
+                        <li><a href="cart.html">My Cart</a></li>
+                        <li><a href="checkout.html">Checkout</a></li>
+                    </ul>
+                </div>
+                <div></div>
+                <div></div>
+            </div>
+            <div class="footer-bottom">
+                <span class="footer-copy">© 2025 NEXURA. All rights reserved.</span>
+                <a href="products.html" class="btn btn-outline" style="font-size:.85rem;padding:8px 20px">← Browse
+                    Products</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        function renderWishlist() {
+            const wIds = Wishlist.items;
+            const products = wIds.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+
+            document.getElementById('wish-count').textContent = `${products.length} item${products.length !== 1 ? 's' : ''}`;
+
+            const root = document.getElementById('wishlist-root');
+
+            if (!products.length) {
+                root.innerHTML = `
+        <div class="wishlist-empty">
+          <div class="wishlist-empty-icon">❤️</div>
+          <h2 style="font-size:1.8rem;font-weight:800;margin-bottom:12px">Your wishlist is empty</h2>
+          <p style="color:var(--text-muted);margin-bottom:32px">Save items you love by clicking the heart icon on any product.</p>
+          <a href="products.html" class="btn btn-primary" style="font-size:1rem">🛍️ Explore Products</a>
+        </div>`;
+                return;
+            }
+
+            root.innerHTML = `
+      <div class="products-grid" id="wish-grid">
+        ${products.map(p => buildWishCard(p)).join('')}
+      </div>`;
+            setTimeout(initTilt, 50);
+        }
+
+        function buildWishCard(p) {
+            const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+            return `
+      <div class="product-card tilt" data-id="${p.id}">
+        <div class="product-img-wrap" onclick="goProduct(${p.id})" style="cursor:pointer">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          ${discount ? `<div class="product-tag"><span class="badge badge-danger">-${discount}%</span></div>` : ''}
+          <div class="product-actions">
+            <button class="product-action-btn liked" onclick="event.stopPropagation();removeFromWishlist(${p.id})" title="Remove from Wishlist">❤️</button>
+            <button class="product-action-btn" onclick="event.stopPropagation();openAR(${p.id})" title="AR Try-On">🔮</button>
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-category">${p.category}</div>
+          <div class="product-name" onclick="goProduct(${p.id})" style="cursor:pointer">${p.name}</div>
+          <div class="product-rating">
+            <span class="stars">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5 - Math.floor(p.rating))}</span>
+            ${p.rating} <span>(${p.reviews.toLocaleString()})</span>
+          </div>
+          <div class="product-footer">
+            <div>
+              <span class="product-price">₹${p.price.toLocaleString()}</span>
+              ${p.oldPrice ? `<span class="product-old-price">₹${p.oldPrice.toLocaleString()}</span>` : ''}
+            </div>
+            <button class="add-cart-btn" onclick="moveToCart(${p.id}, this)">🛒 Add</button>
+          </div>
+        </div>
+      </div>`;
+        }
+
+        function removeFromWishlist(id) {
+            Wishlist.toggle(id);
+            showToast('Removed from Wishlist', 'info');
+            renderWishlist();
+        }
+
+        function moveToCart(id, btn) {
+            Cart.add(id, null, null);
+            btn.textContent = '✓ Added!';
+            btn.classList.add('added');
+            setTimeout(() => { btn.textContent = '🛒 Add'; btn.classList.remove('added'); }, 1800);
+        }
+
+        function moveAllToCart() {
+            const wIds = Wishlist.items;
+            if (!wIds.length) { showToast('Wishlist is empty', 'info'); return; }
+            wIds.forEach(id => Cart.add(id, null, null));
+            showToast(`${wIds.length} items added to cart 🛒`, 'success');
+        }
+
+        // Search redirect
+        document.querySelector('.search-input').addEventListener('keydown', e => {
+            if (e.key === 'Enter' && e.target.value.trim())
+                window.location.href = 'products.html?q=' + encodeURIComponent(e.target.value.trim());
+        });
+
+        renderWishlist();
+    </script>
+</body>
+
+</html>

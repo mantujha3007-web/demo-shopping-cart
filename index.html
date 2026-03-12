@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="purple">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXURA — Future of Shopping</title>
+  <meta name="description" content="NEXURA is a premium serverless e-commerce store featuring the latest in tech, fashion & lifestyle — AI-powered recommendations and AR try-on.">
+  <link rel="stylesheet" href="index.css">
+  <style>
+    /* ── Page-specific Hero Visual ─── */
+    .hero-visual {
+      position:relative; flex-shrink:0;
+    }
+    .hero-card-stack {
+      position:relative; width:340px; height:400px;
+    }
+    .hero-card-stack .hc {
+      position:absolute; border-radius:20px; overflow:hidden;
+      border:1px solid var(--glass-border);
+      backdrop-filter:blur(20px);
+      background:var(--bg-card);
+      box-shadow:var(--shadow-card);
+    }
+    .hc-main {
+      width:260px; height:320px; top:40px; left:40px;
+      animation:floatCard 6s ease-in-out infinite;
+      z-index:2;
+    }
+    .hc-main img { width:100%; height:220px; object-fit:cover; }
+    .hc-main-info { padding:12px 16px; }
+    .hc-side {
+      width:190px; height:230px; top:0; right:0;
+      animation:floatCard 7s ease-in-out infinite reverse;
+      z-index:1;
+    }
+    .hc-side img { width:100%; height:160px; object-fit:cover; }
+    .hc-side-info { padding:10px 12px; font-size:.8rem; }
+
+    /* ── Featured Section Tabs ─── */
+    .filter-tabs {
+      display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px;
+    }
+    .filter-tab {
+      background:var(--bg-card); border:1px solid var(--glass-border);
+      border-radius:var(--radius-full); padding:8px 20px;
+      font-size:.85rem; font-weight:600; cursor:pointer;
+      color:var(--text-secondary); transition:var(--transition-fast);
+      font-family:inherit;
+    }
+    .filter-tab:hover, .filter-tab.active {
+      background:var(--accent-glow); border-color:var(--accent);
+      color:var(--accent-light);
+    }
+
+    /* ── Stats Row ─── */
+    .stats-row {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+      padding:48px 0;
+    }
+    .stat-card {
+      text-align:center; padding:28px 16px;
+      background:var(--bg-card); border:1px solid var(--glass-border);
+      border-radius:var(--radius-lg); transition:var(--transition);
+    }
+    .stat-card:hover {
+      border-color:var(--accent); box-shadow:var(--shadow-glow);
+      transform:translateY(-4px);
+    }
+    .stat-num {
+      font-size:2.4rem; font-weight:900;
+      background:var(--accent-btn);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      margin-bottom:6px;
+    }
+    .stat-lbl { color:var(--text-muted); font-size:.85rem; font-weight:500; }
+
+    /* ── Promo Banner ─── */
+    .promo-banner {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+      border-radius:var(--radius-xl); padding:48px 56px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:32px; flex-wrap:wrap; overflow:hidden; position:relative;
+    }
+    .promo-banner::before {
+      content:''; position:absolute; width:400px; height:400px; border-radius:50%;
+      background:rgba(255,255,255,.1); right:-100px; top:-100px;
+    }
+    .promo-banner::after {
+      content:''; position:absolute; width:250px; height:250px; border-radius:50%;
+      background:rgba(255,255,255,.07); right:100px; bottom:-80px;
+    }
+    .promo-label {
+      font-size:.75rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:.15em; opacity:.8; margin-bottom:8px;
+    }
+    .promo-title {
+      font-size:clamp(1.6rem,3vw,2.4rem); font-weight:900;
+      line-height:1.1; margin-bottom:12px;
+    }
+    .promo-sub { opacity:.9; font-size:1rem; max-width:400px; }
+    .promo-code-chip {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+      border-radius:var(--radius-full); padding:8px 20px;
+      font-size:.9rem; font-weight:700; margin-top:16px;
+      backdrop-filter:blur(10px);
+    }
+    .promo-banner .btn { position:relative; z-index:1; background:#fff; color:var(--accent); flex-shrink:0; font-weight:800; }
+    .promo-banner .btn:hover { background:rgba(255,255,255,.9); }
+
+    @media (max-width:768px) {
+      .hero-visual { display:none; }
+      .stats-row { grid-template-columns:1fr 1fr; }
+      .promo-banner { padding:32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<nav class="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">NEXURA</a>
+
+      <div class="voice-search-wrap">
+        <input class="search-input" type="text" placeholder="Search products…">
+        <button class="voice-btn" title="Voice search">🎤</button>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">🏠 Home</a></li>
+        <li><a href="products.html">🛍️ Products</a></li>
+        <li><a href="wishlist.html">❤️ Wishlist</a></li>
+        <li><a href="cart.html">🛒 Cart</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="theme-switcher">
+          <div class="theme-dot" data-theme="purple" style="background:#7c3aed" title="Purple"></div>
+          <div class="theme-dot" data-theme="cyan"   style="background:#06b6d4" title="Cyan"></div>
+          <div class="theme-dot" data-theme="rose"   style="background:#e11d48" title="Rose"></div>
+          <div class="theme-dot" data-theme="amber"  style="background:#d97706" title="Amber"></div>
+          <div class="theme-dot" data-theme="green"  style="background:#16a34a" title="Green"></div>
+        </div>
+        <a href="cart.html" class="btn btn-icon btn-ghost cart-badge">
+          🛒
+          <span class="cart-count" style="display:none">0</span>
+        </a>
+      </div>
+
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero">
+  <div class="hero-bg">
+    <img src="assets/hero_banner.png" alt="Hero Background">
+  </div>
+  <div class="hero-orb orb-1"></div>
+  <div class="hero-orb orb-2"></div>
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:48px;width:100%">
+    <div class="hero-content fade-up">
+      <div class="hero-eyebrow">✦ Next-Gen Shopping Experience</div>
+      <h1 class="hero-headline">
+        Shop the<br><span>Future,</span><br>Today.
+      </h1>
+      <p class="hero-sub">Discover AI-curated products with AR try-on technology. Premium quality, serverless speed, zero compromise.</p>
+      <div class="hero-cta">
+        <a href="products.html" class="btn btn-primary" style="font-size:1rem">🚀 Explore Products</a>
+        <a href="#categories" class="btn btn-outline" style="font-size:1rem">Browse Categories</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-products">0</div>
+          <div class="hero-stat-lbl">Products</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-brands">0</div>
+          <div class="hero-stat-lbl">Brands</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-customers">0</div>
+          <div class="hero-stat-lbl">Customers</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num" id="stat-rating">0</div>
+          <div class="hero-stat-lbl">Avg. Rating</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual fade-up delay-2">
+      <div class="hero-card-stack">
+        <div class="hc hc-side">
+          <img src="assets/product_watch.png" alt="AuraWatch Pro">
+          <div class="hc-side-info">
+            <div style="font-weight:700;color:var(--text-primary)">AuraWatch Pro</div>
+            <div style="color:var(--accent-light);font-weight:800;margin-top:4px">₹15,999</div>
+          </div>
+        </div>
+        <div class="hc hc-main">
+          <img src="assets/product_sneakers.png" alt="QuantumBoost X1">
+          <div class="hc-main-info">
+            <div style="font-size:.7rem;color:var(--accent-light);font-weight:700;text-transform:uppercase;letter-spacing:.08em">Trending Now</div>
+            <div style="font-weight:800;color:var(--text-primary);margin-top:4px">QuantumBoost X1</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+              <span style="color:var(--accent-light);font-weight:900;font-size:1.1rem">₹5,999</span>
+              <span style="color:var(--danger);font-size:.75rem;font-weight:700">-33%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ STATS ═══════════════════ -->
+<section id="stats" style="padding:40px 0 0">
+  <div class="container">
+    <div class="stats-row fade-up">
+      <div class="stat-card">
+        <div class="stat-num" data-count="500">0+</div>
+        <div class="stat-lbl">Premium Products</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-count="50000">0+</div>
+        <div class="stat-lbl">Happy Customers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-count="99">0%</div>
+        <div class="stat-lbl">Satisfaction Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-count="24">0/7</div>
+        <div class="stat-lbl">Support Available</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ CATEGORIES ═══════════════════ -->
+<section id="categories">
+  <div class="container">
+    <div class="section-header fade-up">
+      <div class="section-title">Shop by Category</div>
+      <p class="section-sub">Find exactly what you're looking for across our curated collections</p>
+    </div>
+    <div class="categories-grid" id="categories-grid"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FEATURED PRODUCTS ═══════════════════ -->
+<section id="featured">
+  <div class="container">
+    <div class="section-header-row fade-up">
+      <div>
+        <div class="section-title">Featured Products</div>
+        <p class="section-sub">Hand-picked favorites just for you</p>
+      </div>
+      <a href="products.html" class="btn btn-outline">View All →</a>
+    </div>
+
+    <div class="filter-tabs fade-up" id="home-filter-tabs">
+      <button class="filter-tab active" data-tag="all">✦ All</button>
+      <button class="filter-tab" data-tag="trending">🔥 Trending</button>
+      <button class="filter-tab" data-tag="new">🆕 New Arrivals</button>
+      <button class="filter-tab" data-tag="bestseller">⭐ Bestsellers</button>
+      <button class="filter-tab" data-tag="premium">💎 Premium</button>
+    </div>
+
+    <div class="products-grid" id="featured-grid"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ PROMO BANNER ═══════════════════ -->
+<section>
+  <div class="container">
+    <div class="promo-banner fade-up">
+      <div>
+        <div class="promo-label">🎉 Limited Time Offer</div>
+        <div class="promo-title">Get 20% Off<br>Your First Order</div>
+        <p class="promo-sub">Use code at checkout and enjoy exclusive savings on our entire catalog.</p>
+        <div class="promo-code-chip">🏷️ Code: <strong>SAVE20</strong></div>
+      </div>
+      <a href="products.html" class="btn" style="font-size:1.05rem;padding:16px 36px">Shop Now →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">NEXURA</div>
+        <p class="footer-brand-desc">The future of shopping is here. AI-powered recommendations, AR try-on, and lightning-fast serverless delivery.</p>
+        <div style="display:flex;gap:12px;margin-top:20px">
+          <a href="#" class="btn btn-icon btn-ghost" style="font-size:1rem">𝕏</a>
+          <a href="#" class="btn btn-icon btn-ghost" style="font-size:1rem">📷</a>
+          <a href="#" class="btn btn-icon btn-ghost" style="font-size:1rem">in</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-heading">Shop</div>
+        <ul class="footer-links">
+          <li><a href="products.html">All Products</a></li>
+          <li><a href="products.html?cat=Sneakers">Sneakers</a></li>
+          <li><a href="products.html?cat=Audio">Audio</a></li>
+          <li><a href="products.html?cat=Watches">Watches</a></li>
+          <li><a href="products.html?cat=Laptops">Laptops</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Account</div>
+        <ul class="footer-links">
+          <li><a href="cart.html">My Cart</a></li>
+          <li><a href="wishlist.html">Wishlist</a></li>
+          <li><a href="checkout.html">Checkout</a></li>
+          <li><a href="#">Orders</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">Info</div>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Returns</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 NEXURA. All rights reserved. Built with ❤️ serverless.</span>
+      <div class="theme-switcher">
+        <div class="theme-dot" data-theme="purple" style="background:#7c3aed"></div>
+        <div class="theme-dot" data-theme="cyan"   style="background:#06b6d4"></div>
+        <div class="theme-dot" data-theme="rose"   style="background:#e11d48"></div>
+        <div class="theme-dot" data-theme="amber"  style="background:#d97706"></div>
+        <div class="theme-dot" data-theme="green"  style="background:#16a34a"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  // ── Category List ──
+  const CATEGORIES = [
+    { name:'Sneakers',  icon:'👟', count:2  },
+    { name:'Watches',   icon:'⌚', count:1  },
+    { name:'Audio',     icon:'🎧', count:2  },
+    { name:'Laptops',   icon:'💻', count:1  },
+    { name:'Fragrance', icon:'🧴', count:2  },
+  ];
+
+  // ── Render Categories ──
+  const catGrid = document.getElementById('categories-grid');
+  catGrid.innerHTML = CATEGORIES.map(c => `
+    <a href="products.html?cat=${c.name}" class="category-card fade-up">
+      <div class="category-icon">${c.icon}</div>
+      <div class="category-name">${c.name}</div>
+      <div class="category-count">${c.count} Products</div>
+    </a>
+  `).join('');
+
+  // ── Render Featured Products with Tab Filtering ──
+  const grid = document.getElementById('featured-grid');
+  let activeTag = 'all';
+
+  function renderFeatured() {
+    const filtered = activeTag === 'all'
+      ? PRODUCTS
+      : PRODUCTS.filter(p => p.tags.includes(activeTag));
+    grid.innerHTML = filtered.map(buildProductCard).join('');
+    setTimeout(initTilt, 50);
+  }
+
+  document.getElementById('home-filter-tabs').addEventListener('click', e => {
+    const tab = e.target.closest('.filter-tab');
+    if (!tab) return;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeTag = tab.dataset.tag;
+    renderFeatured();
+  });
+
+  renderFeatured();
+
+  // ── Search (home) ──
+  document.querySelector('.search-input').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase().trim();
+    if (!q) { renderFeatured(); return; }
+    const found = PRODUCTS.filter(p =>
+      p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.tags.some(t => t.includes(q))
+    );
+    grid.innerHTML = found.length
+      ? found.map(buildProductCard).join('')
+      : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🔍</div><p>No products found for "<strong>${q}</strong>"</p></div>`;
+    setTimeout(initTilt, 50);
+  });
+
+  // ── Animate hero stats ──
+  window.addEventListener('load', () => {
+    animateCounter(document.getElementById('stat-products'), 500);
+    animateCounter(document.getElementById('stat-brands'), 120);
+    animateCounter(document.getElementById('stat-customers'), 50000);
+    // Rating special: show 4.8
+    const ratingEl = document.getElementById('stat-rating');
+    let r = 0;
+    const rTimer = setInterval(() => {
+      r = Math.min(r + 0.08, 4.8);
+      ratingEl.textContent = r.toFixed(1) + '★';
+      if (r >= 4.8) clearInterval(rTimer);
+    }, 16);
+
+    // Stat cards counters
+    document.querySelectorAll('.stat-num[data-count]').forEach(el => {
+      const target = parseInt(el.dataset.count);
+      const suffix = el.textContent.replace(/\d/g, '');
+      let cur = 0;
+      const step = target / 80;
+      const t = setInterval(() => {
+        cur = Math.min(cur + step, target);
+        el.textContent = Math.floor(cur).toLocaleString() + suffix;
+        if (cur >= target) clearInterval(t);
+      }, 16);
+    });
+  });
+</script>
+</body>
+</html>
